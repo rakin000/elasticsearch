@@ -265,10 +265,12 @@ public class IndicesQueryCache implements QueryCache, Closeable {
 
         ElasticsearchLRUQueryCache(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipFactor) {
             super(maxSize, maxRamBytesUsed, leavesToCache, skipFactor);
+            System.out.println("called me ! called me ! ElasticsearchLRUQueryCache() !!!");
         }
 
         ElasticsearchLRUQueryCache(int maxSize, long maxRamBytesUsed) {
             super(maxSize, maxRamBytesUsed);
+            System.out.println("called me ! called me ! ElasticsearchLRUQueryCache() !!!" +  maxSize + "    " + maxRamBytesUsed);
         }
 
         private Stats getStats(Object coreKey) {
@@ -276,6 +278,7 @@ public class IndicesQueryCache implements QueryCache, Closeable {
             if (shardId == null) {
                 return null;
             }
+            // System.out.println("shardStats.get("+shardId+") = " + shardStats.get(shardId));
             return shardStats.get(shardId);
         }
 
@@ -300,12 +303,24 @@ public class IndicesQueryCache implements QueryCache, Closeable {
         @Override
         protected void onQueryCache(Query filter, long ramBytesUsed) {
             super.onQueryCache(filter, ramBytesUsed);
+
+            System.out.println("ElasticsearchLRUQueryCache.onQueryCache !!!" + "ramBytesUsed=" + ramBytesUsed + ", sharedRamBytesUsed=" + sharedRamBytesUsed);
+            System.out.println("ElasticsearchLRUQueryCache.onQueryCache !!! filter=" + filter);
+            System.out.println("ElasticsearchLRUQueryCache.onQueryCache !!! filter instanceof Accountable=" + (filter instanceof org.apache.lucene.util.Accountable));
+            // if (filter instanceof org.apache.lucene.util.Accountable) {
+            //     System.out.println("ElasticsearchLRUQueryCache.onQueryCache !!! filter.ramBytesUsed=" + ((org.apache.lucene.util.Accountable) filter).ramBytesUsed());
+            //     StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();
+            //     for (StackTraceElement element : stackTrace) {
+            //         System.out.println(element);
+            //     }
+            // }
             sharedRamBytesUsed += ramBytesUsed;
         }
 
         @Override
         protected void onQueryEviction(Query filter, long ramBytesUsed) {
             super.onQueryEviction(filter, ramBytesUsed);
+            System.out.println("ElasticsearchLRUQueryCache.onQueryEviction !!!" + "ramBytesUsed=" + ramBytesUsed + ", sharedRamBytesUsed=" + sharedRamBytesUsed);
             sharedRamBytesUsed -= ramBytesUsed;
         }
 
